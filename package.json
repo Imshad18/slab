@@ -1,0 +1,46 @@
+{
+  "name": "slab",
+  "productName": "Slab",
+  "version": "0.1.0",
+  "description": "3D phone designer: shape the outside, build the inside, use the working screen, test it.",
+  "main": "electron/main.js",
+  "author": "Imshad18",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=dist/slab.js",
+    "dev": "esbuild src/main.js --bundle --format=iife --outfile=dist/slab.js --watch",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win nsis zip --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0"
+  },
+  "build": {
+    "appId": "com.imshad18.slab",
+    "productName": "Slab",
+    "files": [
+      "index.html",
+      "dist/slab.js",
+      "assets/**",
+      "electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "directories": {
+      "output": "release"
+    }
+  }
+}

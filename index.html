@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Slab</title>
+<meta name="claude:search" content="Slab is a 3D phone designer. Shape the body, screen, cameras and buttons, build the inside part by part, use the working touchscreen, then drop-test it. Like a smartphone design studio or phone builder sandbox.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c0c0e">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f2f1ee;--dim:#9b9ba3;--glass:rgba(24,24,28,.72);--line:rgba(255,255,255,.09);--acc:#ff9f5a;--ok:#5fd28a;--bad:#ff5a4a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.top{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:5}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px}
+.pill{border-radius:999px;padding:7px 12px;min-height:36px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);cursor:pointer;font-weight:600;white-space:nowrap}
+.pill:hover{border-color:rgba(255,255,255,.2)}.pill.acc{background:var(--acc);color:#1b0e04;border-color:var(--acc)}
+select.pill{appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,#aaa 50%),linear-gradient(135deg,#aaa 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat;max-width:220px}
+.grow{flex:1}
+.specs{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:4;max-width:calc(100% - 24px);pointer-events:none}
+.chip{pointer-events:auto;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip b{font-variant-numeric:tabular-nums;font-weight:700}.chip.warn{color:#ffcf8a;border-color:rgba(255,180,80,.4)}.chip.bad{color:#ffb0a6;border-color:rgba(255,90,74,.45)}
+.dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:20px;z-index:6;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock button{flex:none;border:0;background:none;padding:7px 9px;border-radius:14px;cursor:pointer;color:var(--dim);font-weight:600;min-height:40px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+.dock button i{font-style:normal;font-size:17px;line-height:1}
+.dock button.on{background:rgba(255,255,255,.1);color:var(--ink)}
+.dock .sep{width:1px;background:var(--line);margin:6px 3px;flex:none}
+.card{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 78px);transform:translateX(-50%);width:min(440px,calc(100% - 20px));max-height:min(62dvh,560px);overflow:auto;border-radius:20px;padding:14px;z-index:7;display:none}
+.card.on{display:block;animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(8px)}}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card h3 .x{margin-left:auto;border:0;background:rgba(255,255,255,.08);border-radius:999px;width:30px;height:30px;cursor:pointer}
+.card h4{margin:14px 0 6px;font-size:12px;color:var(--dim);font-weight:600}
+.f{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.f>span{color:var(--dim)}
+.f input[type=range]{width:100%;accent-color:var(--acc);height:26px}
+.f input[type=number],.f input[type=text],.f select{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:9px;padding:6px 8px;width:100%;font-size:16px}
+.f.wide{grid-template-columns:110px 1fr}
+.f input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-radius:9px;background:none;padding:2px}
+@media(min-width:700px){.f input[type=number],.f input[type=text],.f select{font-size:13px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:10px;padding:7px 11px;cursor:pointer;font-weight:600;min-height:36px}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#1b0e04}.btn.bad{color:#ffb0a6;border-color:rgba(255,90,74,.4)}
+.item{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.25);margin:5px 0;cursor:pointer;font-size:13px}
+.item:hover{background:rgba(255,255,255,.06)}.item.on{outline:1px solid var(--acc)}
+.item i{width:10px;height:10px;border-radius:3px;flex:none}.item small{margin-left:auto;color:var(--dim)}
+.lens{border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin:6px 0}
+.partcard{position:fixed;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 96px);width:min(300px,calc(100% - 24px));border-radius:18px;padding:12px;z-index:6;display:none}
+.partcard.on{display:block;animation:pop2 .2s}@keyframes pop2{from{opacity:0;transform:translateY(-6px)}}
+.partcard .f{grid-template-columns:70px 1fr}
+.toasts{position:fixed;top:110px;left:50%;transform:translateX(-50%);display:grid;gap:6px;z-index:9;pointer-events:none;width:min(420px,92vw)}
+.toast{border-radius:14px;padding:10px 14px;font-weight:600;animation:pop2 .2s}
+.toast.bad{border-color:rgba(255,90,74,.5)}.toast.ok{border-color:rgba(95,210,138,.5)}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);font-size:12px;color:var(--dim);z-index:3;pointer-events:none;text-align:center;width:90%}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:14px}.modal.on{display:grid}
+.modal .box{border-radius:20px;padding:16px;width:min(520px,100%)}
+.modal textarea{width:100%;height:180px;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:12px ui-monospace,monospace;padding:8px}
+.note{font-size:12px;color:var(--dim);margin:6px 0}
+@media(max-width:640px){.brand span{display:none}.top .hide-s{display:none}.specs{top:calc(max(12px,env(safe-area-inset-top)) + 48px)}.chip{font-size:11.5px;padding:4px 9px}.partcard{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 78px);right:10px;left:10px;width:auto}.f{grid-template-columns:90px 1fr 58px}.chip.opt{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="top">
+  <div class="brand glass"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3.4" fill="none" stroke="#ff9f5a" stroke-width="1.8"/><rect x="10" y="4.2" width="4" height="1.2" rx=".6" fill="#ff9f5a"/></svg><span>Slab</span></div>
+  <select class="pill" id="preset" aria-label="Start from"></select>
+  <div class="grow"></div>
+  <button class="pill acc" id="installBtn" hidden>Install app</button>
+  <button class="pill hide-s" id="undoBtn">Undo</button>
+  <button class="pill" id="saveBtn">Save</button>
+  <button class="pill" id="filesBtn">Files</button>
+</div>
+<div class="specs" id="specs"></div>
+<div class="partcard glass" id="partcard"></div>
+<div class="card glass" id="card"></div>
+<div class="hint" id="hint"></div>
+<nav class="dock glass" id="dock">
+  <button data-mode="outside" class="on"><i>◐</i>Outside</button>
+  <button data-mode="inside"><i>▦</i>Inside</button>
+  <button data-mode="xray"><i>◌</i>X-ray</button>
+  <button data-mode="exploded"><i>☰</i>Exploded</button>
+  <span class="sep"></span>
+  <button data-card="body"><i>▭</i>Body</button>
+  <button data-card="screen"><i>▣</i>Screen</button>
+  <button data-card="cameras"><i>◉</i>Cameras</button>
+  <button data-card="buttons"><i>⌁</i>Buttons</button>
+  <button data-card="parts"><i>⚙</i>Parts</button>
+  <span class="sep"></span>
+  <button data-act="drop"><i>↓</i>Drop test</button>
+  <button data-card="specs"><i>≡</i>Specs</button>
+</nav>
+<div class="toasts" id="toasts"></div>
+<div class="modal" id="modal"><div class="box glass">
+  <h3 style="margin:0 0 8px;display:flex">Files<button class="btn" id="mClose" style="margin-left:auto">Close</button></h3>
+  <p class="note">Export the outer shell as STL for 3D printing, the whole phone as GLB for 3D tools, or save the design as JSON to open later.</p>
+  <div class="row"><button class="btn" id="exStl">Shell .stl</button><button class="btn" id="exGlb">Whole phone .glb</button><button class="btn" id="exJson">Design .json</button><button class="btn" id="exCopy">Copy JSON</button></div>
+  <h4 style="margin:14px 0 6px;font-size:12px;color:var(--dim)">Open a design</h4>
+  <textarea id="jsonBox" placeholder="Paste design JSON here" spellcheck="false"></textarea>
+  <div class="row"><button class="btn acc" id="imJson">Open pasted JSON</button><label class="btn">Open .json file<input type="file" id="fileIn" accept=".json" hidden></label></div>
+</div></div>
+<script src="dist/slab.js"></script>
+<script>
+{
+  const btn = document.getElementById('installBtn'); let ev = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; btn.hidden = false; });
+  btn.addEventListener('click', async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch (e) {} ev = null; btn.hidden = true; });
+  addEventListener('appinstalled', () => { btn.hidden = true; });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
