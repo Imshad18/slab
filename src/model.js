@@ -12,7 +12,7 @@ export const BACK_MATERIALS = {
   glass:     { label: 'Glossy glass', density: 2.5, rough: 0.05, clearcoat: 1, strength: 0.55 },
   matte:     { label: 'Matte glass', density: 2.5, rough: 0.55, clearcoat: 0.3, strength: 0.6 },
   ceramic:   { label: 'Ceramic', density: 3.9, rough: 0.12, clearcoat: 1, strength: 0.75 },
-  aluminium: { label: 'Aluminium (unibody)', density: 2.7, rough: 0.38, clearcoat: 0, strength: 0.95, metal: 1 },
+  aluminium: { label: 'Aluminium (unibody)', density: 2.7, rough: 0.38, clearcoat: 0, strength: 0.95, metal: 0.55 },
   leather:   { label: 'Vegan leather', density: 1.1, rough: 0.85, clearcoat: 0, strength: 1 },
   plastic:   { label: 'Plastic', density: 1.2, rough: 0.45, clearcoat: 0.2, strength: 0.9 },
 };

@@ -252,6 +252,6 @@ const saved = store.get('slab.current', null);
 if (q.has('preset')) p = loadPreset(+q.get('preset')); else if (saved && saved.parts) { p = saved; p.wear = p.wear || { screenCrack: 0, backCrack: 0 }; } else p = loadPreset(0);
 const pi = PRESET_NAMES.indexOf(p.name); if (pi >= 0) $('#preset').value = 'p' + pi;
 rebuild(true); setMode('outside');
-window.__slab = { get p() { return p; }, view, os, tick, setMode, toggleCard, loadPreset, set(d) { p = d; rebuild(true); } };
-if (!q.has('record')) requestAnimationFrame(frame);
+window.__slab = { get p() { return p; }, view, os, tick, setMode, toggleCard, loadPreset, set(d) { p = d; rebuild(true); }, refit() { autoFit(p); rebuild(true); } };
+if (!q.has('record')) requestAnimationFrame(frame); else { view.zoomK = 0.86; view.targetK = -0.14; }
 void PRESETS;

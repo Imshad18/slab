@@ -18,6 +18,9 @@ function studioEnv(renderer) {
   box(2, 11, 9, 3, 1, -Math.PI / 2, 0, 0xd6e4ff, 1.6);
   box(12, 1.2, 0, 2.5, -9, 0, 0, 0xffffff, 1.2);
   box(5, 5, 3, 6, 8, Math.PI, -0.5, 0xffe6d0, 1.2);
+  box(40, 40, 0, -6, 0, 0, -Math.PI / 2, 0x8a8a90, 0.22);  // soft grey floor bounce
+  box(40, 14, 0, 2, -14, 0, 0, 0x5a5a62, 0.25);             // back wall
+  box(40, 14, 0, 2, 14, Math.PI, 0, 0x4a4a52, 0.2);         // front wall
   const pm = new THREE.PMREMGenerator(renderer); const t = pm.fromScene(sc, 0.02).texture; pm.dispose(); return t;
 }
 function bgTexture() {
@@ -100,11 +103,12 @@ export class PhoneView {
 
   setPose(which, instant) {
     const p = this.p, H = p ? p.h : 150;
-    const dist = H * (this.camera.aspect < 1 ? 5.2 : 3.6);
+    const dist = H * (this.camera.aspect < 1 ? 5.2 : 3.6) * (this.zoomK || 1);
     const poses = { hero: [new THREE.Vector3(dist * 0.18, H * 0.32, dist * 0.98), new THREE.Euler(-0.12, 0.62, 0.1)], front: [new THREE.Vector3(0, 0, dist), new THREE.Euler(0, 0, 0)], back: [new THREE.Vector3(dist * 0.12, H * 0.18, dist), new THREE.Euler(-0.08, Math.PI - 0.35, -0.04)], side: [new THREE.Vector3(dist * 0.05, H * 0.3, dist * 1.2), new THREE.Euler(-0.32, -0.72, -0.05)] };
     const [pos, rot] = poses[which] || poses.hero;
     this.poseT = { pos, rot: new THREE.Quaternion().setFromEuler(rot), t: instant ? 1 : 0, fromPos: this.camera.position.clone(), fromRot: this.stage.quaternion.clone() };
-    if (instant) { this.camera.position.copy(pos); this.stage.quaternion.copy(this.poseT.rot); this.controls.target.set(0, 0, 0); this.controls.update(); }
+    this.poseT.target = new THREE.Vector3(0, (this.targetK || 0) * H, 0); pos.y += (this.targetK || 0) * H;
+    if (instant) { this.camera.position.copy(pos); this.stage.quaternion.copy(this.poseT.rot); this.controls.target.copy(this.poseT.target); this.controls.update(); }
   }
 
   // ---------- build the phone from the design ----------
@@ -262,7 +266,7 @@ export class PhoneView {
     for (const b of this.buttonMeshes) if (b.userData.press) { b.userData.press = Math.max(0, b.userData.press - dt * 5); b.position.x = (b.userData.button.side === 'left' ? -1 : 1) * (p.w / 2 + 0.25 - 0.6 * Math.sin(b.userData.press * Math.PI)); }
     if (this.poseT && this.poseT.t < 1) {
       this.poseT.t = Math.min(1, this.poseT.t + dt * 2.2); const k = 1 - Math.pow(1 - this.poseT.t, 3);
-      this.camera.position.lerpVectors(this.poseT.fromPos, this.poseT.pos, k); this.stage.quaternion.slerpQuaternions(this.poseT.fromRot, this.poseT.rot, k); this.controls.target.lerp(new THREE.Vector3(0, 0, 0), k);
+      this.camera.position.lerpVectors(this.poseT.fromPos, this.poseT.pos, k); this.stage.quaternion.slerpQuaternions(this.poseT.fromRot, this.poseT.rot, k); this.controls.target.lerp(this.poseT.target, k);
     }
     if (this.dropAnim) {
       const d = this.dropAnim; d.t += dt; const fall = Math.min(1, d.t / 0.55), y0 = p.h * 1.6, floorY = this.floor.position.y + p.w * 0.1;
